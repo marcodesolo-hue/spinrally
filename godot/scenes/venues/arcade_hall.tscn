@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/venue/venue.gd" id="1_venue"]
+[ext_resource type="Resource" path="res://venues/arcade_hall.tres" id="2_def"]
+
+[node name="ArcadeHall" type="Node3D"]
+script = ExtResource("1_venue")
+def = ExtResource("2_def")

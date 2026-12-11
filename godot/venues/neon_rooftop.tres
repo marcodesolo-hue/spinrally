@@ -1,0 +1,63 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/venue/venue_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "neon_rooftop"
+display_name = "Neon Rooftop"
+tagline = "Night Series"
+theme = "rooftop"
+color_a = Color(1.0000, 0.1804, 0.5333, 1)
+color_b = Color(0.1804, 0.9020, 1.0000, 1)
+table_top_color = Color(0.2902, 0.0588, 0.2706, 1)
+apron_color = Color(0.1804, 0.9020, 1.0000, 1)
+table_base_color = Color(0.0824, 0.0706, 0.1137, 1)
+net_post_color = Color(0.1216, 0.6549, 0.7529, 1)
+floor_texture = "concrete_tiles_02"
+floor_tex_metres = 2.4
+outer_color = Color(0.2275, 0.2078, 0.3137, 1)
+outer_tex_saturation = 0.3
+outer_roughness = 0.5
+outer_normal = 0.8
+outer_pattern = 2
+court_color = Color(0.0784, 0.3765, 0.4784, 1)
+court_detail = 0.1
+court_roughness = 0.2
+court_normal = 0.08
+court_half = Vector2(3.3, 6.1)
+line_color = Color(0.9098, 0.9922, 1.0000, 1)
+line_width = 0.05
+line_emission = 0.6
+border_color = Color(1.0000, 0.1804, 0.5333, 1)
+border_width = 0.1
+border_emission = 1.5
+vignette = 0.5
+floor_rect = Rect2(-10, -12.5, 20, 22.5)
+hdri = "res://assets/hdri/rogland_clear_night_2k.hdr"
+outdoor = true
+sky_exposure = 2.0
+sky_saturation = 1.2
+sky_tint = Color(0.7216, 0.6275, 1.0000, 1)
+sky_horizon_tint = Color(1.0000, 0.4157, 0.6902, 1)
+sky_stars = 1.0
+background_color = Color(0.0196, 0.0118, 0.0471, 1)
+ambient_color = Color(0.1647, 0.1412, 0.3137, 1)
+ambient_energy = 0.5
+ambient_sky_contribution = 0.3
+fog_color = Color(0.1020, 0.0627, 0.2000, 1)
+fog_density = 0.004
+key_color = Color(0.9098, 0.9412, 1.0000, 1)
+key_energy = 9.0
+rim_left_color = Color(1.0000, 0.1804, 0.5333, 1)
+rim_right_color = Color(0.1804, 0.9020, 1.0000, 1)
+rim_energy = 5.0
+crowd_density = 0.8
+crowd_shirts = PackedColorArray(1.0000, 0.1804, 0.5333, 1, 0.1804, 0.9020, 1.0000, 1, 0.1020, 0.1020, 0.1333, 1, 0.9490, 0.9490, 0.9490, 1, 0.4784, 0.2353, 1.0000, 1, 1.0000, 0.8824, 0.2902, 1)
+banner_texture = "res://assets/textures/venues/banners_neon_rooftop.png"
+banner_energy = 1.5
+emblem_mode = 4
+emblem_color = Color(1.0000, 0.1804, 0.5333, 1)
+emblem_strength = 0.35
+emblem_emission = 0.8
+sky_rotation = 0.3

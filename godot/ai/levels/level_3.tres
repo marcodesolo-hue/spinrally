@@ -1,0 +1,41 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/ai_profile.gd" id="1_prof"]
+
+[resource]
+script = ExtResource("1_prof")
+level = 3
+display_name = "Champion"
+reaction_time = 0.13
+perceive_vel_sigma = 0.015
+perceive_spin_sigma = 0.2
+reread_on_bounce = true
+move_speed = 5.2
+move_accel = 28.0
+swing_speed_max = 7.0
+set_time = 0.08
+aim_sigma = 0.09
+pitch_sigma = 0.075
+unforced_error = 0.007
+net_margin = 0.10
+contact_adjust = 0.8
+pace_min = 10.0
+pace_max = 13.5
+topspin_min = 80.0
+topspin_max = 170.0
+backspin_min = 70.0
+backspin_max = 140.0
+sidespin_max = 60.0
+sidespin_chance = 0.3
+push_chance = 0.35
+aggression = 0.9
+target_width = 0.44
+depth_min = 0.78
+depth_max = 1.0
+preferred_depth = 0.35
+timing = 0.5
+serve_kinds = PackedStringArray("long_top", "short_back", "side", "fast_wide", "short_top")
+serve_weights = PackedFloat32Array(1.0, 1.0, 0.8, 0.6, 0.5)
+serve_aim_sigma = 0.03
+serve_pitch_sigma = 0.02
+serve_spin_scale = 0.7

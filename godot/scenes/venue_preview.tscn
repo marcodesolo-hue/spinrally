@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/venue/venue_preview.gd" id="1_prev"]
+[ext_resource type="Script" path="res://scripts/view/play_camera.gd" id="2_cam"]
+
+[node name="VenuePreview" type="Node3D"]
+script = ExtResource("1_prev")
+
+[node name="PlayCamera" type="Camera3D" parent="."]
+current = true
+script = ExtResource("2_cam")

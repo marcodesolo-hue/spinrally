@@ -1,0 +1,42 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/ai_profile.gd" id="1_prof"]
+
+[resource]
+script = ExtResource("1_prof")
+level = 0
+display_name = "Beginner"
+reaction_time = 0.24
+perceive_vel_sigma = 0.06
+perceive_spin_sigma = 0.6
+reread_on_bounce = false
+move_speed = 3.0
+move_accel = 12.0
+swing_speed_max = 4.0
+set_time = 0.15
+aim_sigma = 0.24
+pitch_sigma = 0.2
+unforced_error = 0.05
+net_margin = 0.08
+contact_adjust = 0.3
+pace_min = 5.5
+pace_max = 7.5
+topspin_min = 20.0
+topspin_max = 60.0
+backspin_min = 40.0
+backspin_max = 80.0
+sidespin_max = 0.0
+sidespin_chance = 0.0
+push_chance = 0.25
+aggression = 0.0
+target_width = 0.3
+depth_min = 0.55
+depth_max = 0.95
+preferred_depth = 0.4
+timing = 0.55
+serve_kinds = PackedStringArray("long_top", "short_top")
+serve_weights = PackedFloat32Array(1.0, 1.0)
+serve_aim_sigma = 0.05
+serve_pitch_sigma = 0.04
+serve_spin_scale = 0.4
+serve_fault = 0.025
