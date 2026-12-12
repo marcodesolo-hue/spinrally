@@ -155,11 +155,13 @@ N = 128
 y, x = np.mgrid[0:N, 0:N] / N
 cell = 4
 fx = (x * cell) % 1; fy = (y * cell) % 1
-th = 0.10
+th = 0.075
 line = np.maximum(np.clip(1 - np.minimum(fx, 1 - fx) / th, 0, 1), np.clip(1 - np.minimum(fy, 1 - fy) / th, 0, 1))
+# T015: light blue-grey threads, see-through. Thin, half-transparent threads plus a faint veil
+# in the holes, so the net reads as a pale haze over the table instead of a dark grid.
 net = np.zeros((N, N, 4))
-net[..., :3] = rgb('#15171f')
-net[..., 3] = np.clip(line * 1.3, 0, 1) * 0.95
+net[..., :3] = rgb('#c6d2e6')
+net[..., 3] = np.maximum(np.clip(line * 1.3, 0, 1) * 0.62, 0.07)
 save(net, 'net_mesh.png')
 
 # ------------------------------------------------------------------ ball (equirect UV: u around, v pole to pole)

@@ -44,6 +44,18 @@ const ROW_TAG := Rect2(0.0, 0.5, 1.0, 0.25)
 const ROW_APRON := Rect2(0.0, 0.75, 1.0, 0.125)
 const ROW_RIBBON := Rect2(0.0, 0.875, 1.0, 0.125)
 
+## T015 name board on the table's end panels (tools/blender/table.py: panel face at
+## y = HL - 0.16 - 0.0375 + 0.012 + 0.014, board 1.152 x 0.18 m centred at z 0.5475).
+const NAME_PANEL_SIZE := Vector2(1.152, 0.18)
+const NAME_PANEL_Y := 0.5475
+const NAME_PANEL_Z := 1.1985 + 0.001
+const NAME_PANEL_GLOW := 0.55
+## TableSlab (the thick edge under the white line and the trim) = the top's colour, darkened.
+const SLAB_DARKEN := 0.6
+const SLAB_GLOW := 0.4
+## The white legs stand in the top's shadow: a little self-light keeps them white.
+const LEG_GLOW := 0.18
+
 var root: Node3D
 var d: Resource
 var rng := RandomNumberGenerator.new()
@@ -56,6 +68,7 @@ var environment: Environment
 var crowd: MultiMeshInstance3D
 var crowd_material: ShaderMaterial
 var banner_material: ShaderMaterial
+var name_panel_material: ShaderMaterial
 var floor_mi: MeshInstance3D
 
 var _crowd_xf: Array[Transform3D] = []
@@ -515,7 +528,9 @@ func _table_and_net() -> void:
 
 
 ## Recolours a table (and optionally a net) instance from table.glb / net.glb to this venue's
-## palette: TableTop, TableApron, TableBase (and NetPost) get duplicated materials.
+## palette: TableTop, TableSlab (the top's colour, darkened), TableApron (trim, frame, leg
+## brackets), TableBase (feet) and NetPost (the clamp brackets) get duplicated materials. The
+## white legs (TableLeg), the dark posts (NetPole), the tape and the mesh keep their own.
 func apply_to_table(table_node: Node, net_node: Node = null) -> void:
 	for mi in table_node.find_children("*", "MeshInstance3D", true, false):
 		_recolour(mi)
@@ -544,6 +559,22 @@ func _recolour(mi: MeshInstance3D) -> void:
 				s.clearcoat = 0.12
 				s.clearcoat_roughness = 0.35
 				m = s
+			"TableSlab":
+				# Dark shade of the top. The edge is vertical and the venue lights come from
+				# above, so a little self-light keeps it a colour (navy), not a black band.
+				var s5 := (src as BaseMaterial3D).duplicate() as BaseMaterial3D
+				var tc: Color = d.table_top_color
+				s5.albedo_color = Color(tc.r * SLAB_DARKEN, tc.g * SLAB_DARKEN, tc.b * SLAB_DARKEN)
+				s5.emission_enabled = true
+				s5.emission = tc
+				s5.emission_energy_multiplier = SLAB_GLOW
+				m = s5
+			"TableLeg":
+				var s6 := (src as BaseMaterial3D).duplicate() as BaseMaterial3D
+				s6.emission_enabled = true
+				s6.emission = s6.albedo_color
+				s6.emission_energy_multiplier = LEG_GLOW
+				m = s6
 			"TableApron":
 				var s2 := (src as BaseMaterial3D).duplicate() as BaseMaterial3D
 				s2.albedo_color = d.apron_color
@@ -563,20 +594,30 @@ func _recolour(mi: MeshInstance3D) -> void:
 			mi.set_surface_override_material(i, m)
 
 
-## Venue name on the table apron ends (atlas row 3), facing the player and the opponent.
+## T015: the venue name board on the table's two end panels (between the legs, set back under
+## the top), facing the player and the opponent: name_panel_<id>.png, the venue name in big
+## dark letters filling the board. Sizes follow tools/blender/table.py (it prints them).
 func _apron_strips() -> void:
 	banner_material = ShaderMaterial.new()
 	banner_material.shader = SH_BANNER
 	banner_material.set_shader_parameter("atlas", load(d.banner_texture))
 	banner_material.set_shader_parameter("energy", d.banner_energy)
+	var panel_tex := "%sname_panel_%s.png" % [TEX_DIR, d.id]
+	if not ResourceLoader.exists(panel_tex):
+		return
+	name_panel_material = ShaderMaterial.new()
+	name_panel_material.shader = SH_BANNER
+	name_panel_material.set_shader_parameter("atlas", load(panel_tex))
+	# a painted board under the top's shadow, not an LED wall: a soft glow keeps it readable
+	name_panel_material.set_shader_parameter("energy", d.banner_energy * NAME_PANEL_GLOW)
+	name_panel_material.set_shader_parameter("led_strength", 0.0)
 	var mb := MeshBatch.new()
-	var hl := 2.74 * 0.5 - 0.05 + 0.0035   # apron outer face (table.py AP_IN = 0.05) + clearance
-	var yc := 0.76 - 0.025 - 0.085 * 0.5
-	var r := Vector3(0.68, 0, 0)
-	var u := Vector3(0, 0.0425, 0)
-	mb.quad(Vector3(0, yc, hl), r, u, Color.WHITE, ROW_APRON)
-	mb.quad(Vector3(0, yc, -hl), -r, u, Color.WHITE, ROW_APRON)
-	var mi := mb.commit("ApronStrips", banner_material)
+	var r := Vector3(NAME_PANEL_SIZE.x * 0.5, 0, 0)
+	var u := Vector3(0, NAME_PANEL_SIZE.y * 0.5, 0)
+	var full := Rect2(0, 0, 1, 1)
+	mb.quad(Vector3(0, NAME_PANEL_Y, NAME_PANEL_Z), r, u, Color.WHITE, full)
+	mb.quad(Vector3(0, NAME_PANEL_Y, -NAME_PANEL_Z), -r, u, Color.WHITE, full)
+	var mi := mb.commit("NamePanels", name_panel_material)
 	mi.add_to_group("venue_banner")
 	table.add_child(mi)
 

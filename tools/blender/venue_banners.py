@@ -5,9 +5,12 @@
 #   row 0   0..256   venue-name board       (gradient A -> B, white name)
 #   row 1 256..512   SPINRALLY board        (dark, name in A, ball mark in B)
 #   row 2 512..768   tagline board          (solid B, dark tagline)
-#   row 3 768..896   table apron strip      (apron colour, dark repeated name)
+#   row 3 768..896   table apron strip      (apron colour, dark repeated name; unused since T015)
 #   row 4 896..1024  stand LED ribbon       (chevrons A/B on dark)
 # The venue name only ever appears on barrier boards and the apron (PLAN section 2).
+# T015: also godot/assets/textures/venues/name_panel_<id>.png (1280 x 200): the board on the
+# table's end panels, apron colour with the venue name in big dark letters filling its height.
+#   ... venue_banners.py -- --panels-only      only the name panels (atlases untouched)
 import bpy, math, os, sys
 
 ROOT = os.path.expanduser('~/Projects/SpinRally')
@@ -24,10 +27,12 @@ VENUES = {
 }
 DARK = '#0e1430'
 W, H = 2048, 1024
+PW, PH = 1280, 200   # name panel (1.152 x 0.18 m board, table.py)
 S = 0.01   # scene units per pixel
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ONLY = None
+PANELS_ONLY = '--panels-only' in argv
 for a in argv:
     if a.startswith('--only='):
         ONLY = set(a[7:].split(','))
@@ -213,21 +218,37 @@ def build(vid, v):
         poly('rb%d' % i, [(x + 8, 916), (x + 30, 916), (x + 56, 960), (x + 30, 1004), (x + 8, 1004), (x + 34, 960)],
              emit_mat('rbm%d' % i, c))
 
-    # camera + render
+    render(os.path.join(OUT, 'banners_%s.png' % vid), W, H)
+    print('BANNERS', vid)
+
+
+def build_panel(vid, v):
+    """Name board for the table's end panels: big dark name on the apron colour."""
+    clean()
+    font = bpy.data.fonts.load(FONT, check_existing=True)
+    AP, D = lin(v['apron']), lin(DARK)
+    ink = lin('#141a3a')
+    rect('p', 0, 0, PW, PH, emit_mat('pg', grad=(mix(AP, D, 0.10), AP, mix(AP, D, 0.10))))
+    text(v['name'], PW / 2, PH / 2, PW - 90, PH * 0.74, emit_mat('pt', ink), spacing=1.08, font=font)
+    render(os.path.join(OUT, 'name_panel_%s.png' % vid), PW, PH)
+    print('NAME PANEL', vid)
+
+
+def render(path, w, h):
     cam_d = bpy.data.cameras.new('cam')
     cam_d.type = 'ORTHO'
-    cam_d.ortho_scale = W * S
+    cam_d.ortho_scale = w * S
     cam = bpy.data.objects.new('cam', cam_d)
     bpy.context.scene.collection.objects.link(cam)
-    cam.location = (W / 2 * S, -H / 2 * S, 5)
+    cam.location = (w / 2 * S, -h / 2 * S, 5)
     scn = bpy.context.scene
     scn.camera = cam
     scn.render.engine = 'CYCLES'
     scn.cycles.device = 'CPU'
     scn.cycles.samples = 24
     scn.cycles.use_denoising = False
-    scn.render.resolution_x = W
-    scn.render.resolution_y = H
+    scn.render.resolution_x = w
+    scn.render.resolution_y = h
     scn.render.resolution_percentage = 100
     scn.render.film_transparent = False
     scn.view_settings.view_transform = 'Standard'
@@ -236,12 +257,13 @@ def build(vid, v):
     scn.world.color = (0, 0, 0)
     scn.render.image_settings.file_format = 'PNG'
     scn.render.image_settings.color_mode = 'RGB'
-    path = os.path.join(OUT, 'banners_%s.png' % vid)
     scn.render.filepath = path
     bpy.ops.render.render(write_still=True)
-    print('BANNERS', vid, path)
+    print('RENDERED', path)
 
 
 for vid, v in VENUES.items():
     if ONLY is None or vid in ONLY:
-        build(vid, v)
+        if not PANELS_ONLY:
+            build(vid, v)
+        build_panel(vid, v)

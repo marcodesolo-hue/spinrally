@@ -15,8 +15,8 @@ Each venue has a name, a two-colour palette and a theme object set. Venue name a
 
 ## 3. Court and table
 - Floor: glossy, one saturated venue colour with a subtle pattern; court rectangle lighter than surroundings.
-- Table: top in a deep venue-matched colour (never default blue in every venue), crisp white lines 2 cm, white edge strip, chunky stylized base with venue-colour apron.
-- Net: dark mesh, white top band, readable silhouette.
+- Table (user decision 2026-12-12, T015): top in a deep venue-matched colour (never default blue in every venue), crisp white lines 2 cm. The edge reads as a solid slab: white line on top, thin venue-colour trim, then a thick dark edge (the top's colour, darkened). Open base: four separate white square legs on black feet with venue-colour brackets, and a venue-colour frame set back under the top; the end panels carry the venue name in big dark letters filling the panel. Nothing else underneath: the floor shows through.
+- Net (T015): light blue-grey see-through mesh (the table shows through it), thick off-white top tape with a darker hem, chunky dark posts with angled venue-colour clamp brackets.
 
 ## 4. Ball and bat
 - Ball: white (or orange option), slight emissive so it never disappears; thin trail at speed.

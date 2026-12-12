@@ -16,3 +16,4 @@
 | T013 | Bat pose rework: continuous roll by x (no forehand/backhand flip), arc + lunge + follow-through, both bats (user feedback) | game-developer | T010 | done |
 | T014 | Cursor = side + forward/back with automatic bat height (manual mode kept), handle tilted toward camera (user requests) | game-developer | T013 | done (visuals → T014a) |
 | T014a | Bat visuals correction: strong Fury-like lean + short foreshortened handle, black face stays black, opponent red face readable; robust balance gate | game-developer | T014 | done |
+| T015 | Table details toward the Fury look (user request): see-through net with thick tape and angled clamps, solid slab edge, open four-leg base with a big name panel | lead (cloud session) | T014a | done on branch `claude/table-details-fury`; no Fury side-by-side (no `references/` in the public repo); venue thumbnails not regenerated |
