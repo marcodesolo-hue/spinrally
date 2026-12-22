@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kingside chess</title>
-<meta name="claude:search" content="Kingside is a playable chess website with a dark charcoal interface, green and cream board, sidebar navigation and a game panel with clocks and a move list. You can play against a computer at three levels or pass and play with a friend, solve mate-in-one puzzles and read short lessons. It resembles popular online chess sites.">
+<meta name="claude:search" content="Kingside is a playable chess website with a dark charcoal interface, green and cream board and sidebar navigation. It has a home dashboard with quick-play buttons, rating and recent games, a play page against a computer or a friend with clocks, move list and Elo ratings, mate-in-one puzzles, short lessons, and a preview sign-up page. It resembles popular online chess sites.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -40,15 +40,23 @@ piece{display:block;background-size:cover;background-repeat:no-repeat}
 .side a.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;color:var(--ink);text-decoration:none;font-weight:600;min-height:44px}
 .side a.nav:hover,.side a.nav.on{background:#3a3733}
 .side a.nav piece{width:28px;height:28px;flex:none}
-.side .foot{margin-top:auto;color:var(--mute);font-size:13px;padding:10px}
-@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:6px 10px;z-index:5;overflow-x:auto}.logo{padding:6px}.side .foot{display:none}.side a.nav{padding:8px 10px}.side a.nav piece{display:none}}
+.side .foot{color:var(--mute);font-size:13px;padding:6px 10px}
+.acct{margin-top:auto;display:grid;gap:8px;padding:10px 4px}
+.sbtn{display:grid;place-items:center;min-height:44px;border-radius:6px;background:#3a3733;color:#fff;font-weight:800;text-decoration:none}
+.sbtn.g{background:var(--green);box-shadow:0 3px 0 var(--greenD)}.sbtn:hover{filter:brightness(1.12)}
+[hidden]{display:none!important}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#fff;color:#222;font-weight:700;padding:12px 18px;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:calc(100% - 32px);text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media(max-width:860px){.app{grid-template-columns:1fr}.side{position:sticky;height:auto;flex-direction:row;align-items:center;padding:6px 10px;z-index:5;overflow-x:auto}.logo{padding:6px}.side .foot{display:none}.side a.nav{padding:8px 10px}.side a.nav piece{display:none}.side{flex-wrap:wrap;overflow:visible;gap:4px 2px}.logo{flex:1;font-size:20px}.logo piece{width:30px;height:30px}.acct{order:1;margin:0;grid-auto-flow:column;padding:0}.sbtn{padding:0 14px;min-height:40px;white-space:nowrap}.side .foot{display:block;order:1;flex-basis:100%;height:0;padding:0;overflow:hidden}.side a.nav{order:2;flex:1;justify-content:center;white-space:nowrap;min-height:40px}}
 </style>
 <div class="app">
 <nav class="side" aria-label="Main">
-  <a class="logo" href="#play"><piece class="king white"></piece>Kingside</a>
-  <a class="nav on" href="#play"><piece class="pawn white"></piece>Play</a>
-  <a class="nav" href="#puzzles"><piece class="knight white"></piece>Puzzles</a>
-  <a class="nav" href="#learn"><piece class="bishop white"></piece>Learn</a>
+  <a class="logo" href="#home"><piece class="king white"></piece>Kingside</a>
+  <a class="nav" href="#home" data-v="home"><piece class="queen white"></piece>Home</a>
+  <a class="nav" href="#play" data-v="play"><piece class="pawn white"></piece>Play</a>
+  <a class="nav" href="#puzzles" data-v="puzzles"><piece class="knight white"></piece>Puzzles</a>
+  <a class="nav" href="#learn" data-v="learn"><piece class="bishop white"></piece>Learn</a>
+  <div class="acct"><a class="sbtn g" href="#signup">Sign Up</a><a class="sbtn" href="#login">Log In</a></div>
   <div class="foot">Play in your browser. No account needed.</div>
 </nav>
 <main>
@@ -108,7 +116,82 @@ piece.pc{width:100%;height:100%;position:relative;z-index:2}.unused{font-size:10
 .ctl button:hover{background:#4b4843}
 @media(max-width:1000px){.play{grid-template-columns:1fr;padding:12px}.bcol{width:min(100%,600px)}.panel{min-height:0}}
 </style>
-<section class="play" id="play">
+<style>
+.hero{padding:40px 20px 28px;background:linear-gradient(180deg,#262421,var(--bg))}
+.hgrid{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:36px;align-items:center}
+.hero h1{font-size:clamp(36px,5vw,52px);line-height:1.05;margin-bottom:12px}
+.hero .lead{color:#d4d1cc;font-size:17px;margin:0 0 24px;max-width:46ch}
+.qp{display:grid;gap:10px;max-width:420px}
+.qb{display:flex;align-items:center;gap:14px;background:var(--card);border-radius:10px;padding:12px 16px;min-height:64px;text-align:left;font-weight:800;font-size:18px}
+.qb:hover{background:#4b4843}.qb piece{width:40px;height:40px;flex:none}
+.qb small{display:block;font-weight:500;font-size:14px;color:var(--mute)}
+.qb.g{background:var(--green);box-shadow:0 4px 0 var(--greenD)}.qb.g small{color:#eaf6dc}.qb.g:hover{background:#95cc5c}
+.soon{margin-left:auto;white-space:nowrap;flex:none;background:#2b2926;color:var(--green);font-size:12px;padding:3px 9px;border-radius:20px}
+.hboard{width:min(100%,440px);justify-self:center;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.dash{max-width:1240px;margin:0 auto;padding:8px 20px 48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.dash h2{font-size:20px;margin-bottom:2px}
+.big-n{font-size:48px;font-weight:800;line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:#2b2926;border-radius:8px;padding:8px}.stats b{display:block;font-size:22px}.stats span{font-size:13px;color:var(--mute)}
+.rg{display:grid;gap:6px}.rg div{display:flex;gap:10px;align-items:center;background:#2b2926;border-radius:6px;padding:8px 10px;font-size:15px}
+.rg i{font-style:normal;font-weight:800;width:22px;height:22px;border-radius:4px;display:grid;place-items:center;font-size:13px;color:#fff;flex:none}
+.rg .W{background:var(--green)}.rg .L{background:#c33}.rg .D{background:#777}
+.rg em{margin-left:auto;font-style:normal;color:var(--mute);font-size:13px}
+.muted{color:var(--mute);margin:0}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}.hboard{width:min(100%,360px)}}
+</style>
+<section id="home" data-view>
+  <div class="hero"><div class="hgrid">
+    <div>
+      <h1>Play chess. Get better every game.</h1>
+      <p class="lead">Take on the computer at three levels, pass the board to a friend, or sharpen up with checkmate puzzles. Free, right in your browser.</p>
+      <div class="qp">
+        <button class="qb g" id="qOnline"><piece class="king white"></piece><span>Play Online<small>Match with a real opponent</small></span><span class="soon">Coming soon</span></button>
+        <button class="qb" id="qBot"><piece class="rook white"></piece><span>Play Computer<small>Easy, Medium or Hard</small></span></button>
+        <button class="qb" id="qFriend"><piece class="knight white"></piece><span>Pass and Play<small>Two players, one device</small></span></button>
+      </div>
+    </div>
+    <div class="mini hboard" id="heroBoard"></div>
+  </div></div>
+  <div class="dash">
+    <div class="card"><h2>Your rating</h2><div class="big-n" id="hElo">800</div><p class="muted">Against the computer. Saved on this device.</p><div class="stats"><div><b id="hW">0</b><span>Wins</span></div><div><b id="hL">0</b><span>Losses</span></div><div><b id="hD">0</b><span>Draws</span></div></div></div>
+    <div class="card"><span class="tag">Daily puzzle</span><div class="mini" id="hPzBoard"></div><h3 id="hPzT"></h3><button class="go" id="hPzGo">Solve it</button></div>
+    <div class="card"><h2>Recent games</h2><div class="rg" id="hGames"></div></div>
+    <div class="card"><span class="tag">Lesson</span><h3 id="hLsT"></h3><p id="hLsD"></p><a class="go" href="#learn" style="text-align:center;text-decoration:none;display:grid;place-items:center">All lessons</a></div>
+  </div>
+</section>
+
+<style>
+.auth{min-height:calc(100vh - 80px);display:grid;place-items:center;padding:32px 16px}
+.abox{width:min(100%,400px);background:var(--panel);border-radius:12px;padding:28px 24px;display:grid;gap:14px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.abox .top{display:grid;justify-items:center;gap:6px;text-align:center}
+.abox .top piece{width:56px;height:56px}
+.abox h1{font-size:30px}
+.pv{background:#2b2926;border-left:4px solid var(--green);border-radius:6px;padding:10px 12px;font-size:14px;color:#d4d1cc}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;font-weight:700;border-radius:8px;min-height:48px}
+.gbtn:hover{background:#f1f1f1}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}.or::before,.or::after{content:"";flex:1;height:1px;background:#3d3a36}
+.abox label{display:grid;gap:6px;font-size:14px;font-weight:600;color:#d4d1cc}
+.abox input{font:inherit;font-size:16px;color:var(--ink);background:#2b2926;border:1px solid #45423d;border-radius:8px;padding:12px;min-height:48px}
+.abox input:focus{outline:2px solid var(--green);border-color:transparent}
+.swap{text-align:center;font-size:15px;color:var(--mute);margin:0}.swap a{color:var(--green);font-weight:700}
+.amsg{text-align:center;font-weight:700;color:var(--green);min-height:1.5em;margin:0}
+</style>
+<section id="signup" data-view class="auth">
+  <form class="abox" id="authForm" novalidate>
+    <div class="top"><piece class="king white"></piece><h1 id="aT">Join Kingside</h1><p class="muted" id="aS">Save your rating and play from any device.</p></div>
+    <div class="pv">Preview: accounts aren't live yet. Nothing you type here is saved or sent anywhere.</div>
+    <button type="button" class="gbtn" id="gBtn"><svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continue with Google</button>
+    <div class="or">or</div>
+    <label id="uWrap">Username<input id="aUser" autocomplete="off" maxlength="20"></label>
+    <label>Email<input id="aEmail" type="email" autocomplete="off"></label>
+    <label>Password<input id="aPass" type="password" autocomplete="new-password"></label>
+    <button class="big" id="aGo" type="submit">Sign Up</button>
+    <p class="amsg" id="aMsg" role="status"></p>
+    <p class="swap" id="aSwap">Already have an account? <a href="#login">Log in</a></p>
+  </form>
+</section>
+<section class="play" id="play" data-view>
   <div class="bcol">
     <div class="pbar"><div class="av" id="topAv"><piece class="king black"></piece></div><div class="pname"><span id="topName">Computer</span><small id="topCap"></small></div><div class="clock" id="topClk">--:--</div></div>
     <div class="board" id="board">
@@ -121,7 +204,8 @@ piece.pc{width:100%;height:100%;position:relative;z-index:2}.unused{font-size:10
     <div class="phead"><piece class="knight white"></piece>Play Chess</div>
     <div class="tabs" role="tablist"><button class="on" data-tab="new" id="tabNew">New game</button><button data-tab="game" id="tabGame">Moves</button></div>
     <div class="pane on" id="pane-new">
-      <div><div class="lab">Opponent</div><div class="seg" id="segMode"><button data-v="ai" class="on">Computer</button><button data-v="two">Pass and play</button></div></div>
+      <div><div class="lab">Opponent</div><div class="seg" id="segMode"><button data-v="online">Online</button><button data-v="ai" class="on">Computer</button><button data-v="two">Pass and play</button></div></div>
+      <div class="msg" id="onlineNote" hidden>Online play is coming soon. For now, play the computer or a friend on this device.</div>
       <div id="lvlWrap"><div class="lab">Computer level</div><div class="seg" id="segLvl"><button data-v="1">Easy (400)</button><button data-v="2" class="on">Medium (800)</button><button data-v="4">Hard (1400)</button></div></div>
       <div id="colWrap"><div class="lab">Play as</div><div class="seg" id="segCol"><button data-v="w" class="on">White</button><button data-v="r">Random</button><button data-v="b">Black</button></div></div>
       <div><div class="lab">Time control</div><div class="seg" id="segTime"><button data-v="0">No clock</button><button data-v="3">3 min</button><button data-v="5">5 min</button><button data-v="10" class="on">10 min</button></div></div>
@@ -136,7 +220,7 @@ piece.pc{width:100%;height:100%;position:relative;z-index:2}.unused{font-size:10
 </section>
 
 <style>
-.band{padding:48px 20px;border-top:1px solid #3d3a36}
+.band{padding:40px 20px 56px;min-height:calc(100vh - 80px)}
 .wrap{max-width:1240px;margin:0 auto}
 .band h2{font-size:clamp(30px,4vw,44px);margin-bottom:8px}
 .band .sub{color:var(--mute);margin:0 0 24px;max-width:60ch}
@@ -149,13 +233,13 @@ piece.pc{width:100%;height:100%;position:relative;z-index:2}.unused{font-size:10
 .tag{align-self:flex-start;background:#2b2926;color:var(--green);font-weight:800;font-size:13px;padding:3px 10px;border-radius:20px}
 .card .go{background:var(--green);color:#fff;font-weight:800;border-radius:6px;padding:10px;min-height:44px;box-shadow:0 3px 0 var(--greenD)}
 </style>
-<section class="band" id="puzzles"><div class="wrap">
+<section class="band" id="puzzles" data-view><div class="wrap">
   <h2>Puzzles</h2>
   <p class="sub">Each position has one move that ends the game. Pick a puzzle, find the checkmate on the main board.</p>
   <div class="grid" id="pzGrid"></div>
 </div></section>
 
-<section class="band" id="learn" style="background:#2a2825"><div class="wrap">
+<section class="band" id="learn" data-view><div class="wrap">
   <h2>Learn the first moves well</h2>
   <p class="sub">Four habits that win more games than any memorised opening.</p>
   <div class="grid" id="lsGrid"></div>
@@ -163,6 +247,7 @@ piece.pc{width:100%;height:100%;position:relative;z-index:2}.unused{font-size:10
 
 <style>footer{padding:28px 20px;color:var(--mute);font-size:14px;text-align:center;background:var(--side)}</style>
 <footer>Kingside · a chess site built for fun · All games run in your browser</footer>
+<div id="toast" role="status"></div>
 </main>
 </div>
 
@@ -371,7 +456,8 @@ function endCheck(){
 function finish(t,p,winner){
   if(over)return;over=true;stopClock();
   let tt=t,rate='';if(mode==='ai'&&winner)tt=winner===you?'You won!':'You lost';
-  if(mode==='ai'&&!pz){const sc=winner?(winner===you?1:0):.5,ex=1/(1+10**((BOT[lvl]-myElo)/400)),old=myElo;myElo=Math.max(100,Math.round(myElo+32*(sc-ex)));try{localStorage.setItem('ks-elo',myElo)}catch(e){}const d=myElo-old;rate=` Rating ${old} → ${myElo} (${d>=0?'+':''}${d}).`}
+  if(mode==='ai'&&!pz){const sc=winner?(winner===you?1:0):.5,ex=1/(1+10**((BOT[lvl]-myElo)/400)),old=myElo;myElo=Math.max(100,Math.round(myElo+32*(sc-ex)));try{localStorage.setItem('ks-elo',myElo)}catch(e){}const d=myElo-old;rate=` Rating ${old} → ${myElo} (${d>=0?'+':''}${d}).`;
+    try{const g=JSON.parse(localStorage.getItem('ks-games')||'[]');g.unshift({r:sc===1?'W':sc===0?'L':'D',o:{1:'Easy',2:'Medium',4:'Hard'}[lvl],d,m:Math.ceil(sans.length/2)});localStorage.setItem('ks-games',JSON.stringify(g.slice(0,50)))}catch(e){}}
   $('endT').textContent=tt;$('endP').textContent=t+'. '+p+rate;$('endOv').classList.add('show');setStatus(t+'. '+p);render();
 }
 function maybeAI(){
@@ -392,6 +478,7 @@ function newGame(f=START){
   showTab('game');setStatus(turnText());render();maybeAI();
 }
 function startFromOptions(){
+  if(opts.mode==='online'){toast('Online play is coming soon!');return}
   pz=null;mode=opts.mode;lvl=opts.lvl;tc=opts.time;
   you=opts.col==='r'?(Math.random()<.5?'w':'b'):opts.col;
   flip=mode==='ai'&&you==='b';newGame();
@@ -411,7 +498,7 @@ function checkPuzzle(){
 function loadPuzzle(n){
   pz={n};mode='two';tc=0;flip=false;$('againBtn').textContent='Play again';
   newGame(PZ[n].f);setStatus('Puzzle: '+PZ[n].t+'. Find the checkmate for White.');
-  $('play').scrollIntoView({behavior:'smooth'});
+  if(location.hash!=='#play')location.hash='play';else go('play');
 }
 $('pzGrid').innerHTML=PZ.map((p,n)=>{
   const b=fen(p.f).b;
@@ -430,7 +517,7 @@ $('lsGrid').innerHTML=LS.map(([t,d])=>`<div class="card"><h3>${t}</h3><p>${d}</p
 function showTab(t){for(const b of document.querySelectorAll('.tabs button'))b.classList.toggle('on',b.dataset.tab===t);$('pane-new').classList.toggle('on',t==='new');$('pane-game').classList.toggle('on',t==='game')}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showTab(b.dataset.tab)});
 const seg=(id,key,num)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.classList.toggle('on',x===b);opts[key]=num?+b.dataset.v:b.dataset.v;
-  if(key==='mode'){$('lvlWrap').style.display=$('colWrap').style.display=opts.mode==='ai'?'':'none'}});
+  if(key==='mode'){$('lvlWrap').style.display=$('colWrap').style.display=opts.mode==='ai'?'':'none';$('onlineNote').hidden=opts.mode!=='online';$('startBtn').textContent=opts.mode==='online'?'Coming soon':'Play'}});
 seg('segMode','mode');
 seg('segLvl','lvl',1);seg('segCol','col');seg('segTime','time',1);
 $('startBtn').addEventListener('click',startFromOptions);
@@ -450,9 +537,55 @@ $('resignBtn').addEventListener('click',()=>{if(over||pz)return;
 $('againBtn').addEventListener('click',()=>{if(pz){loadPuzzle((pz.n+1)%PZ.length)}else{$('endOv').classList.remove('show');showTab('new')}});
 $('endOv').addEventListener('click',e=>{if(e.target.id==='endOv')$('endOv').classList.remove('show')});
 
-for(const a of document.querySelectorAll('.side a.nav'))a.addEventListener('click',()=>{for(const x of document.querySelectorAll('.side a.nav'))x.classList.toggle('on',x===a)});
+
+/* toast */
+let tT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2600)}
+
+/* home */
+function loadGames(){try{const g=JSON.parse(localStorage.getItem('ks-games')||'[]');return Array.isArray(g)?g:[]}catch(e){return[]}}
+const miniHTML=b=>b.map((q,i)=>`<div class="${((i>>3)+(i&7))&1?'d':''}">${q?pc(q):''}</div>`).join('');
+$('heroBoard').innerHTML=miniHTML(fen('r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq -').b);
+const now=new Date(),doy=Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(now.getFullYear(),0,0))/864e5);
+const dailyPz=doy%PZ.length,dailyLs=doy%LS.length;
+$('hPzBoard').innerHTML=miniHTML(fen(PZ[dailyPz].f).b);$('hPzT').textContent=PZ[dailyPz].t+' · mate in 1';
+$('hLsT').textContent=LS[dailyLs][0];$('hLsD').textContent=LS[dailyLs][1];
+function renderHome(){
+  const g=loadGames(),c={W:0,L:0,D:0};for(const x of g)if(c[x.r]!=null)c[x.r]++;
+  $('hElo').textContent=myElo;$('hW').textContent=c.W;$('hL').textContent=c.L;$('hD').textContent=c.D;
+  $('hGames').innerHTML=g.length?g.slice(0,5).map(x=>`<div><i class="${x.r==='W'?'W':x.r==='L'?'L':'D'}">${x.r==='W'?'W':x.r==='L'?'L':'D'}</i>vs Computer · ${x.o==='Easy'||x.o==='Hard'?x.o:'Medium'}<em>${Number(x.m)||0} moves · ${(Number(x.d)||0)>=0?'+':''}${Number(x.d)||0}</em></div>`).join(''):'<p class="muted">No games yet. Play the computer to start your history.</p>';
+}
+const pick=(id,v)=>{for(const x of $(id).children)x.classList.toggle('on',x.dataset.v===v)};
+function quick(m){opts.mode=m;pick('segMode',m);$('lvlWrap').style.display=$('colWrap').style.display=m==='ai'?'':'none';$('onlineNote').hidden=true;$('startBtn').textContent='Play';stopClock();showTab('new');location.hash='play'}
+$('qOnline').addEventListener('click',()=>toast('Online play is coming soon!'));
+$('qBot').addEventListener('click',()=>quick('ai'));
+$('qFriend').addEventListener('click',()=>quick('two'));
+$('hPzGo').addEventListener('click',()=>loadPuzzle(dailyPz));
+
+/* auth preview */
+let authMode='signup';
+function setAuth(m){authMode=m;const su=m==='signup';
+  $('aT').textContent=su?'Join Kingside':'Welcome back';$('aS').textContent=su?'Save your rating and play from any device.':'Log in to pick up where you left off.';
+  $('uWrap').hidden=!su;$('aGo').textContent=su?'Sign Up':'Log In';$('aMsg').textContent='';
+  $('aSwap').innerHTML=su?'Already have an account? <a href="#login">Log in</a>':'New here? <a href="#signup">Create an account</a>';}
+const soon=()=>{$('aPass').value='';$('aMsg').textContent='Accounts are coming soon. Nothing was saved.'};
+$('gBtn').addEventListener('click',soon);
+$('authForm').addEventListener('submit',e=>{e.preventDefault();soon()});
+
+/* router */
+const VIEWS=['home','play','puzzles','learn','signup','login'];
+function go(v){
+  if(!VIEWS.includes(v))v='home';
+  const sec=v==='login'?'signup':v;
+  for(const el of document.querySelectorAll('[data-view]'))el.hidden=el.id!==sec;
+  for(const a of document.querySelectorAll('.side a.nav'))a.classList.toggle('on',a.dataset.v===v);
+  if(v==='home')renderHome();
+  if(sec==='signup')setAuth(v);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
 newGame();showTab('new');setStatus('Set up a game and press Play.');
+go(location.hash.slice(1));
 }
 </script>
 </body>
