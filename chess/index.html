@@ -58,7 +58,7 @@ piece{display:block;background-size:cover;background-repeat:no-repeat}
 .pbar{display:flex;align-items:center;gap:10px;padding:8px 0}
 .av{width:40px;height:40px;border-radius:4px;display:grid;place-items:center;background:#58554f;flex:none;padding:4px}.av piece{width:100%;height:100%}
 .pname{font-weight:700;flex:1;line-height:1.2}
-.pname small{display:flex;flex-wrap:wrap;min-height:18px}.pname small piece{width:18px;height:18px;margin-right:-6px}
+.pname small{display:flex;flex-wrap:wrap;align-items:center;min-height:18px}.adv{margin-left:10px;color:var(--mute);font-size:13px;font-weight:600;line-height:18px}.pname small piece{width:18px;height:18px;margin-right:-6px}
 .clock{font:800 22px/1 Figtree,sans-serif;background:#2a2825;color:#8e8a84;padding:8px 12px;border-radius:4px;min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
 .clock.on{background:#fff;color:#222}.clock.low{background:#c33;color:#fff}
 .board{position:relative;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:4px;overflow:hidden;container-type:inline-size;user-select:none;-webkit-user-select:none;touch-action:manipulation;box-shadow:0 6px 24px rgba(0,0,0,.35)}
@@ -299,6 +299,8 @@ function render(){
   });
   renderBars();renderMoves();
 }
+const PTS={p:1,n:3,b:3,r:5,q:9,k:0};
+function mat(c){let n=0;for(const p of S.b)if(p&&col(p)===c)n+=PTS[p.toLowerCase()];return n}
 function captured(c){
   const init={p:8,n:2,b:2,r:2,q:1},have={p:0,n:0,b:0,r:0,q:0};
   for(const p of S.b)if(p&&col(p)===c&&p.toLowerCase()!=='k')have[p.toLowerCase()]++;
@@ -308,7 +310,8 @@ function renderBars(){
   const bot=flip?'b':'w',top=opp(bot);
   const label=c=>pz?(c==='w'?'You':'Defender'):mode==='two'?(c==='w'?'White':'Black'):(c===you?'You':'Computer · '+{1:'Easy',2:'Medium',4:'Hard'}[lvl]);
   $('topName').textContent=label(top);$('botName').textContent=label(bot);
-  $('topCap').innerHTML=captured(bot);$('botCap').innerHTML=captured(top);
+  const d=mat(top)-mat(bot),adv=n=>n>0?`<span class="adv">+${n}</span>`:'';
+  $('topCap').innerHTML=captured(bot)+adv(d);$('botCap').innerHTML=captured(top)+adv(-d);
   const sty=(el,c)=>{el.style.background=c==='w'?'#e9e7e3':'#58554f';el.innerHTML=pc(c==='w'?'K':'k')};
   sty($('topAv'),top);sty($('botAv'),bot);
   showClock($('topClk'),top);showClock($('botClk'),bot);
