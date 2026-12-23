@@ -476,8 +476,17 @@ function tap(i){ /* keyboard path */
 let drag=null,rs=-1,ghost=null;
 function sqAt(x,y){const r=boardEl.getBoundingClientRect(),c=Math.floor((x-r.left)/r.width*8),w=Math.floor((y-r.top)/r.height*8);if(c<0||c>7||w<0||w>7)return-1;const k=w*8+c;return flip?63-k:k}
 function xy(i){const r=i>>3,c=i&7;return flip?[7-c+.5,7-r+.5]:[c+.5,r+.5]}
-function arrowSVG(f,t,color){const[x1,y1]=xy(f),[x2,y2]=xy(t),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,tx=x2-ux*.1,ty=y2-uy*.1,ex=tx-ux*.38,ey=ty-uy*.38,sx=x1+ux*.3,sy=y1+uy*.3,hw=.3;
-  return`<g opacity=".82"><line x1="${sx}" y1="${sy}" x2="${ex}" y2="${ey}" stroke="${color}" stroke-width=".17"/><polygon fill="${color}" points="${tx},${ty} ${ex-uy*hw},${ey+ux*hw} ${ex+uy*hw},${ey-ux*hw}"/></g>`}
+function arrowSVG(f,t,color){
+  const[x1,y1]=xy(f),[x2,y2]=xy(t),adx=Math.abs(x2-x1),ady=Math.abs(y2-y1),hw=.3,sw=.17;
+  const knight=(adx===1&&ady===2)||(adx===2&&ady===1);
+  /* knight: long leg first, then turn (like chess.com) */
+  const cx=knight?(adx>ady?x2:x1):x1,cy=knight?(adx>ady?y1:y2):y1;
+  const ax=knight?cx:x1,ay=knight?cy:y1,L=Math.hypot(x2-ax,y2-ay),ux=(x2-ax)/L,uy=(y2-ay)/L;
+  const tx=x2-ux*.1,ty=y2-uy*.1,ex=tx-ux*.38,ey=ty-uy*.38;
+  let pts;
+  if(knight){const L1=Math.hypot(cx-x1,cy-y1),vx=(cx-x1)/L1,vy=(cy-y1)/L1;pts=`${x1+vx*.3},${y1+vy*.3} ${cx+vx*sw/2},${cy+vy*sw/2} ${cx},${cy} ${ex},${ey}`}
+  else pts=`${x1+ux*.3},${y1+uy*.3} ${ex},${ey}`;
+  return`<g opacity=".82"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linejoin="miter"/><polygon fill="${color}" points="${tx},${ty} ${ex-uy*hw},${ey+ux*hw} ${ex+uy*hw},${ey-ux*hw}"/></g>`}
 function drawArrows(){let h=arrows.map(a=>arrowSVG(a.f,a.t,'rgb(255,170,0)')).join('');if(hint&&vp===null)h+=arrowSVG(hint.f,hint.t,'#81b64c');$('arr').innerHTML=h}
 function mkGhost(i,x,y){const p=S.b[i];if(!p)return;const tmp=document.createElement('div');tmp.innerHTML=pc(p);ghost=tmp.firstChild;ghost.id='ghost';const w=boardEl.getBoundingClientRect().width/8;ghost.style.width=ghost.style.height=w+'px';document.body.appendChild(ghost);moveGhost(x,y)}
 function moveGhost(x,y){if(!ghost)return;const w=parseFloat(ghost.style.width);ghost.style.transform=`translate(${x-w/2}px,${y-w/2}px)`}
